@@ -1,8 +1,6 @@
-﻿# PIXELREPLAY — 16x16 Pixel Art Studio with Time-Lapse Replay
+﻿# PIXELREPLAY — 16x16 Sketchbook Pixel Studio
 
 Pure Vanilla HTML5, CSS3, and ES6+ JavaScript DOM-grid pixel art studio built for **Script Wars (20 Dec 2026)** — **Task 02 (Easy, 100 pts)**.
-
-![PixelReplay Studio](screenshot.png)
 
 ## Live Demo & Repository
 
@@ -12,11 +10,11 @@ Pure Vanilla HTML5, CSS3, and ES6+ JavaScript DOM-grid pixel art studio built fo
 ## Features
 
 - **16x16 Pure DOM Grid:** Built with CSS Grid (`grid-template-columns: repeat(16, 1fr)`) and single-container event delegation (`pointerdown`, `pointermove` on `#pixelgrid`, `pointerup`/`pointercancel` on `window`).
-- **Tools & Palette:** Brush (`B`), Paint Bucket flood fill (`G`), Eraser (`E`), 12 preset swatches, and custom `<input type="color">` picker.
+- **Open-Sketchbook Editorial Design:** Two-page cream folio spread over a warm terracotta desk, dotted-leader instrument index (`Brush`, `Paint Bucket`, `Eraser`), custom `<input type="color">` picker, and 12 pigment swatches.
 - **Branching Undo / Redo Stack:** Full Undo (`Ctrl+Z`) and Redo (`Ctrl+Y` / `Ctrl+Shift+Z`) that groups continuous drag strokes and flood fills, and clears `redostack` on any new edit after undoing.
-- **Time-Lapse Replay Mode:** Replays every recorded paint action chronologically from a blank grid at `1x`, `2x`, or `4x` speed while locking user edits during playback.
-- **Persistence & Export:** Auto-saves `board`, `undostack`, `redostack`, and `replaylog` to `localStorage` (`pixelreplaystate`), includes `Clear Board`, and supports **Export PNG** (`512x512`).
-- **Interactive Visual Craft:** Cursor swatch trail, pixel burst shards on paint/fill, and a toggleable **3D Stage** (`perspective(1050px) rotateX(22deg) rotateZ(-8deg)`).
+- **Time-Lapse Replay Mode:** Triggers a 3D book-page flip and replays every recorded paint action chronologically from a blank grid at `1x`, `2x`, or `4x` speed while locking user edits during playback.
+- **Interactive Motion Craft:** Glass Shatter (`Shatter & Clear`) that tumbles painted cells into falling shards, Book Tilt (`3D perspective` folio toggle), Silk Drape micro-perspective on the canvas frame, and a cursor Pigment Trail.
+- **Persistence & Export:** Auto-saves `board`, `undostack`, `redostack`, and `replaylog` to `localStorage` (`pixelreplaystate`), and supports **Export PNG** (`512x512`).
 
 ---
 
@@ -33,18 +31,18 @@ Pure Vanilla HTML5, CSS3, and ES6+ JavaScript DOM-grid pixel art studio built fo
 ### Question 01
 > *When I drag across 5 cells in one go, what exact data are you pushing to `undoStack`? And if my mouse moves over the same cell twice during that drag, how do you make sure you don't overwrite its original color?*
 
-In `paintcell(idx, color)` (`script.js` lines 139–149) and `finishstroke()` (`script.js` lines 160–171):
+In `paintcell(idx, color)` (`script.js` lines 148–158) and `finishstroke()` (`script.js` lines 169–180):
 
 1. When you drag across 5 cells in one go, `strokemap` (`Map`) collects one entry per unique cell index. On `pointerup`, `finishstroke()` filters out no-op edits (`ch.prev !== ch.next`) and pushes a **single grouped stroke object** to `undostack` via `recordaction`:
    ```js
    {
      type: "stroke",
      changes: [
-       { idx: 18, prev: "", next: "#2563eb" },
-       { idx: 19, prev: "", next: "#2563eb" },
-       { idx: 20, prev: "", next: "#2563eb" },
-       { idx: 21, prev: "", next: "#2563eb" },
-       { idx: 22, prev: "", next: "#2563eb" }
+       { idx: 18, prev: "", next: "#9b2c2c" },
+       { idx: 19, prev: "", next: "#9b2c2c" },
+       { idx: 20, prev: "", next: "#9b2c2c" },
+       { idx: 21, prev: "", next: "#9b2c2c" },
+       { idx: 22, prev: "", next: "#9b2c2c" }
      ]
    }
    ```
@@ -62,10 +60,10 @@ In `paintcell(idx, color)` (`script.js` lines 139–149) and `finishstroke()` (`
 ### Question 02
 > *For the replay feature, are you reading from `undoStack` or a separate log? Show me what happens in your code if I change the speed or hit Clear Board while a replay is running.*
 
-Replay reads from a **separate chronological `replaylog`** array (populated in `recordaction`, `script.js` lines 150–159), rather than `undostack`, so undoing/redoing or clearing the board never corrupts the time-lapse timeline.
+Replay reads from a **separate chronological `replaylog`** array (populated in `recordaction`, `script.js` lines 159–168), rather than `undostack`, so undoing/redoing or clearing the board never corrupts the time-lapse timeline.
 
-- **Changing speed (`1x`, `2x`, `4x`) mid-replay:** `stepreplay()` (`script.js` lines 240–259) computes the timeout delay dynamically on every frame using `Math.max(12, Math.round(64 / replayspeed))`. Clicking a speed button updates `replayspeed` immediately, so the next scheduled frame adopts the new speed without restarting playback.
-- **Hitting `Clear Board` mid-replay:** `clearboard()` (`script.js` lines 275–294) calls `stopreplay()` first, which runs `clearTimeout(replaytimer)`, sets `isreplaying = false`, removes `.locked` from `#pixelgrid`, hides `#replaybar`, and then clears all 256 cells and saves cleanly to `localStorage`.
+- **Changing speed (`1x`, `2x`, `4x`) mid-replay:** `stepreplay()` (`script.js` lines 250–269) computes the timeout delay dynamically on every frame using `Math.max(12, Math.round(64 / replayspeed))`. Clicking a speed button updates `replayspeed` immediately, so the next scheduled frame adopts the new speed without restarting playback.
+- **Hitting `Clear Board` mid-replay:** `clearboard()` (`script.js` lines 290–310) calls `stopreplay()` first, which runs `clearTimeout(replaytimer)`, sets `isreplaying = false`, removes `.locked` from `#pixelgrid`, hides `#replaybar`, shatters painted cells, and then clears all 256 cells and saves cleanly to `localStorage`.
 
 ---
 

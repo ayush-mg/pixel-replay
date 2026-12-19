@@ -1,14 +1,16 @@
 ﻿"use strict";
 document.addEventListener("DOMContentLoaded",()=>{
 const storagekey="pixelreplaystate";
-const palette=["#111216","#f7f4ec","#2563eb","#f43f5e","#eab308","#10b981","#f97316","#8b5cf6","#06b6d4","#ec4899","#84cc16","#64748b"];
+const palette=["#9b2c2c","#211a16","#faf5eb","#c86446","#226b52","#d97706","#2563eb","#7c3aed","#db2777","#0d9488","#65a30d","#73665c"];
 const traillayer=document.getElementById("traillayer");
+const bookspread=document.getElementById("bookspread");
+const rightpage=document.querySelector(".rightpage");
 const pixelgrid=document.getElementById("pixelgrid");
 const gridframe=document.getElementById("gridframe");
 const swatchesel=document.getElementById("swatches");
 const colorpicker=document.getElementById("colorpicker");
 const hexreadout=document.getElementById("hexreadout");
-const toolbtns=document.querySelectorAll(".toolbtn");
+const toolrows=document.querySelectorAll(".toolrow");
 const speedbtns=document.querySelectorAll(".speedbtn");
 const btnundo=document.getElementById("btnundo");
 const btnredo=document.getElementById("btnredo");
@@ -28,7 +30,7 @@ let undostack=[];
 let redostack=[];
 let replaylog=[];
 let activetool="brush";
-let activecolor="#2563eb";
+let activecolor="#9b2c2c";
 let isdrawing=false;
 let strokemap=new Map();
 let isreplaying=false;
@@ -90,16 +92,16 @@ btnundo.disabled=isreplaying||undostack.length===0;
 btnredo.disabled=isreplaying||redostack.length===0;
 btnreplay.disabled=isreplaying||replaylog.length===0;
 btnexport.disabled=isreplaying;
-toolbtns.forEach((b)=>{
+toolrows.forEach((b)=>{
 b.disabled=isreplaying;
 });
 }
 function settool(tool){
 activetool=tool;
-toolbtns.forEach((b)=>{
+toolrows.forEach((b)=>{
 b.classList.toggle("active",b.dataset.tool===tool);
 });
-setstatus("Tool: "+tool);
+setstatus("Instrument: "+tool);
 }
 function setcolor(hex){
 activecolor=hex.toLowerCase();
@@ -110,31 +112,38 @@ s.classList.toggle("active",s.dataset.color===activecolor);
 });
 if(activetool==="eraser")settool("brush");
 }
-function spawnshards(x,y,color){
-const col=color||"#9aa3b2";
-for(let i=0;i<4;i++){
-const s=document.createElement("span");
-s.className="shard";
-s.style.left=x+"px";
-s.style.top=y+"px";
-s.style.backgroundColor=col;
-s.style.setProperty("--tx",(Math.random()*34-17).toFixed(0)+"px");
-s.style.setProperty("--ty",(Math.random()*34-17).toFixed(0)+"px");
-traillayer.appendChild(s);
-setTimeout(()=>s.remove(),460);
-}
-}
 function spawntrail(x,y){
 const now=performance.now();
-if(now-lasttrail<28)return;
+if(now-lasttrail<26)return;
 lasttrail=now;
 const dot=document.createElement("span");
 dot.className="traildot";
 dot.style.left=x+"px";
 dot.style.top=y+"px";
-dot.style.backgroundColor=activetool==="eraser"?"#9aa3b2":activecolor;
+dot.style.backgroundColor=activetool==="eraser"?"#73665c":activecolor;
 traillayer.appendChild(dot);
-setTimeout(()=>dot.remove(),560);
+setTimeout(()=>dot.remove(),610);
+}
+function shatterboard(){
+let count=0;
+for(let i=0;i<256;i++){
+if(!board[i])continue;
+if(count>90)break;
+count++;
+const rect=cells[i].getBoundingClientRect();
+const shard=document.createElement("span");
+shard.className="glassshard";
+shard.style.left=rect.left+"px";
+shard.style.top=rect.top+"px";
+shard.style.width=Math.max(8,rect.width*0.65)+"px";
+shard.style.height=Math.max(8,rect.height*0.65)+"px";
+shard.style.backgroundColor=board[i];
+shard.style.setProperty("--sx",(Math.random()*140-70).toFixed(0)+"px");
+shard.style.setProperty("--sy",(120+Math.random()*180).toFixed(0)+"px");
+shard.style.setProperty("--sr",(Math.random()*240-120).toFixed(0)+"deg");
+traillayer.appendChild(shard);
+setTimeout(()=>shard.remove(),860);
+}
 }
 function paintcell(idx,color){
 if(idx<0||idx>=256)return;
@@ -167,7 +176,7 @@ if(ch.prev!==ch.next)changes.push(ch);
 strokemap.clear();
 if(changes.length>0){
 recordaction({type:"stroke",changes});
-setstatus("Painted "+changes.length+" pixel"+(changes.length>1?"s":"")+".");
+setstatus("Sketched "+changes.length+" pixel"+(changes.length>1?"s":"")+".");
 }
 }
 function floodfill(startidx,targetcolor,replacementcolor){
@@ -233,6 +242,7 @@ clearTimeout(replaytimer);
 replaytimer=null;
 isreplaying=false;
 pixelgrid.classList.remove("locked");
+rightpage.classList.remove("flipping");
 replaybar.hidden=true;
 renderboard();
 updatestats();
@@ -263,19 +273,25 @@ if(isreplaying||replaylog.length===0)return;
 isreplaying=true;
 replayindex=0;
 pixelgrid.classList.add("locked");
+rightpage.classList.add("flipping");
 replaybar.hidden=false;
 replayfill.style.width="0%";
 for(let i=0;i<256;i++){
 cells[i].style.backgroundColor="";
 }
 updatestats();
-setstatus("Replaying at "+replayspeed+"x...");
+setstatus("Flipping folio at "+replayspeed+"x...");
+setTimeout(()=>{
+if(!isreplaying)return;
+rightpage.classList.remove("flipping");
 stepreplay();
+},280);
 }
 function clearboard(){
 if(isreplaying){
 stopreplay();
 }
+shatterboard();
 const changes=[];
 for(let i=0;i<256;i++){
 if(board[i]!==""){
@@ -291,14 +307,14 @@ replaylog.push({clear:true});
 savestate();
 }
 updatestats();
-setstatus("Board cleared.");
+setstatus("Shattered & cleared board.");
 }
 function exportpng(){
 const canvas=document.createElement("canvas");
 canvas.width=512;
 canvas.height=512;
 const ctx=canvas.getContext("2d");
-ctx.fillStyle="#f7f4ec";
+ctx.fillStyle="#ffffff";
 ctx.fillRect(0,0,512,512);
 for(let i=0;i<256;i++){
 if(!board[i])continue;
@@ -313,25 +329,39 @@ link.href=canvas.toDataURL("image/png");
 link.click();
 setstatus("Exported pixelreplay.png (512x512).");
 }
+rightpage.addEventListener("mousemove",(e)=>{
+if(isdrawing){
+gridframe.style.transform="none";
+return;
+}
+const rect=rightpage.getBoundingClientRect();
+const px=(e.clientX-rect.left)/rect.width-0.5;
+const py=(e.clientY-rect.top)/rect.height-0.5;
+gridframe.style.transform="perspective(1000px) rotateX("+(-py*2.5).toFixed(2)+"deg) rotateY("+(px*2.5).toFixed(2)+"deg)";
+});
+rightpage.addEventListener("mouseleave",()=>{
+gridframe.style.transform="none";
+});
+window.addEventListener("pointermove",(e)=>{
+spawntrail(e.clientX,e.clientY);
+});
 pixelgrid.addEventListener("pointerdown",(e)=>{
 if(isreplaying)return;
 const cell=e.target.closest(".cell");
 if(!cell)return;
 e.preventDefault();
+gridframe.style.transform="none";
 const idx=Number(cell.dataset.index);
 const ink=activetool==="eraser"?"":activecolor;
 if(activetool==="bucket"){
 floodfill(idx,board[idx],ink);
-spawnshards(e.clientX,e.clientY,ink);
 return;
 }
 isdrawing=true;
 strokemap.clear();
 paintcell(idx,ink);
-spawnshards(e.clientX,e.clientY,ink);
 });
 pixelgrid.addEventListener("pointermove",(e)=>{
-spawntrail(e.clientX,e.clientY);
 if(!isdrawing||isreplaying)return;
 const el=document.elementFromPoint(e.clientX,e.clientY);
 if(!el)return;
@@ -351,7 +381,7 @@ setcolor(btn.dataset.color);
 colorpicker.addEventListener("input",(e)=>{
 setcolor(e.target.value);
 });
-toolbtns.forEach((btn)=>{
+toolrows.forEach((btn)=>{
 btn.addEventListener("click",()=>settool(btn.dataset.tool));
 });
 speedbtns.forEach((btn)=>{
@@ -373,7 +403,7 @@ btnclear.addEventListener("click",clearboard);
 btnexport.addEventListener("click",exportpng);
 btnreplay.addEventListener("click",startreplay);
 btnstage.addEventListener("click",()=>{
-const on=gridframe.classList.toggle("isometric");
+const on=bookspread.classList.toggle("tilted");
 btnstage.setAttribute("aria-pressed",String(on));
 });
 window.addEventListener("keydown",(e)=>{
