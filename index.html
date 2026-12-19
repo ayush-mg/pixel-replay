@@ -1,16 +1,78 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Challenge 2 (Easy - 100 pts)</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelReplay — 16x16 Pixel Art Studio</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="app">
-    <h1>Challenge 2 (Easy - 100 pts)</h1>
-    <p>Starter template ready.</p>
-  </main>
-  <script src="script.js"></script>
+<div class="traillayer" id="traillayer" aria-hidden="true"></div>
+<main class="studio">
+<header class="topbar">
+<div class="brand">
+<span class="badge">TASK 02 · 16X16 DOM GRID</span>
+<h1>PIXELREPLAY</h1>
+</div>
+<div class="playbackbar" role="group" aria-label="Time-Lapse Replay Controls">
+<button type="button" class="pillbtn primary" id="btnreplay">Replay</button>
+<div class="speedgroup" role="radiogroup" aria-label="Replay Speed">
+<button type="button" class="speedbtn active" data-speed="1" aria-checked="true">1x</button>
+<button type="button" class="speedbtn" data-speed="2" aria-checked="false">2x</button>
+<button type="button" class="speedbtn" data-speed="4" aria-checked="false">4x</button>
+</div>
+<button type="button" class="pillbtn" id="btnstage" aria-pressed="false">3D Stage</button>
+</div>
+</header>
+<div class="workspace">
+<aside class="dock" aria-label="Tools and Palette">
+<section class="panel">
+<h2>TOOLS</h2>
+<div class="toolgrid">
+<button type="button" class="toolbtn active" id="toolbrush" data-tool="brush" title="Brush (B)">Brush (B)</button>
+<button type="button" class="toolbtn" id="toolbucket" data-tool="bucket" title="Paint Bucket (G)">Bucket (G)</button>
+<button type="button" class="toolbtn" id="tooleraser" data-tool="eraser" title="Eraser (E)">Eraser (E)</button>
+</div>
+</section>
+<section class="panel">
+<div class="panelhead">
+<h2>PALETTE</h2>
+<label class="pickerwrap" for="colorpicker" title="Custom Color">
+<input type="color" id="colorpicker" value="#2563eb" aria-label="Custom ink color">
+<span class="pickerlabel" id="hexreadout">#2563eb</span>
+</label>
+</div>
+<div class="swatches" id="swatches" role="group" aria-label="Preset Color Swatches"></div>
+</section>
+<section class="panel">
+<h2>HISTORY &amp; EXPORT</h2>
+<div class="actiongrid">
+<button type="button" class="actbtn" id="btnundo" title="Undo (Ctrl+Z)">Undo</button>
+<button type="button" class="actbtn" id="btnredo" title="Redo (Ctrl+Y)">Redo</button>
+<button type="button" class="actbtn danger" id="btnclear">Clear Board</button>
+<button type="button" class="actbtn export" id="btnexport">Export PNG</button>
+</div>
+<div class="statsrow">
+<span class="stat" id="undostat">Undo: 0</span>
+<span class="stat" id="redostat">Redo: 0</span>
+<span class="stat" id="logstat">Log: 0</span>
+</div>
+</section>
+<p class="statusline" id="statusline" role="status" aria-live="polite">Ready to paint.</p>
+</aside>
+<section class="stagewrap" aria-label="Pixel Canvas Stage">
+<div class="gridframe" id="gridframe">
+<div class="pixelgrid" id="pixelgrid" role="grid" aria-label="16 by 16 pixel art grid"></div>
+</div>
+<div class="replaybar" id="replaybar" hidden>
+<span class="replaylabel" id="replaylabel">REPLAYING 0 / 0</span>
+<div class="replaytrack">
+<div class="replayfill" id="replayfill"></div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script src="script.js"></script>
 </body>
 </html>
