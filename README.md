@@ -5,7 +5,21 @@ Pure Vanilla HTML5, CSS3, and ES6+ JavaScript DOM-grid pixel art studio built fo
 ## Live Demo & Repository
 
 - **Repository:** https://github.com/ayush-mg/pixel-replay
-- **Live Demo (Vercel):** _TBD after Vercel deployment_
+- **Live Demo (Vercel):** https://pixel-replay-theta.vercel.app/
+
+## Screenshots
+
+### 1. Open-Sketchbook Studio & Mirror X Symmetry
+
+![PixelReplay Mirror X Sketch](screenshot-sketch.png)
+
+### 2. Time-Lapse Replay Mode (`1x` / `2x` / `4x`)
+
+![PixelReplay Time-Lapse Replay](screenshot-replay.png)
+
+### 3. 3D Book Tilt Perspective
+
+![PixelReplay 3D Book Tilt](screenshot-booktilt.png)
 
 ## Features
 
