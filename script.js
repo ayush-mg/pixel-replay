@@ -7,6 +7,8 @@ const bookspread=document.getElementById("bookspread");
 const rightpage=document.querySelector(".rightpage");
 const pixelgrid=document.getElementById("pixelgrid");
 const gridframe=document.getElementById("gridframe");
+const previewcanvas=document.getElementById("previewcanvas");
+const pctx=previewcanvas.getContext("2d");
 const swatchesel=document.getElementById("swatches");
 const colorpicker=document.getElementById("colorpicker");
 const hexreadout=document.getElementById("hexreadout");
@@ -17,6 +19,7 @@ const btnredo=document.getElementById("btnredo");
 const btnclear=document.getElementById("btnclear");
 const btnexport=document.getElementById("btnexport");
 const btnreplay=document.getElementById("btnreplay");
+const btnmirror=document.getElementById("btnmirror");
 const btnstage=document.getElementById("btnstage");
 const undostat=document.getElementById("undostat");
 const redostat=document.getElementById("redostat");
@@ -31,6 +34,7 @@ let redostack=[];
 let replaylog=[];
 let activetool="brush";
 let activecolor="#9b2c2c";
+let mirrormode=false;
 let isdrawing=false;
 let strokemap=new Map();
 let isreplaying=false;
@@ -76,10 +80,21 @@ if(Array.isArray(data.replaylog))replaylog=data.replaylog;
 board=new Array(256).fill("");
 }
 }
+function renderpreview(){
+pctx.fillStyle="#ffffff";
+pctx.fillRect(0,0,16,16);
+for(let i=0;i<256;i++){
+const col=cells[i].style.backgroundColor;
+if(!col)continue;
+pctx.fillStyle=col;
+pctx.fillRect(i%16,Math.floor(i/16),1,1);
+}
+}
 function renderboard(){
 for(let i=0;i<256;i++){
 cells[i].style.backgroundColor=board[i]||"";
 }
+renderpreview();
 }
 function setstatus(msg){
 statusline.textContent=msg;
@@ -92,6 +107,7 @@ btnundo.disabled=isreplaying||undostack.length===0;
 btnredo.disabled=isreplaying||redostack.length===0;
 btnreplay.disabled=isreplaying||replaylog.length===0;
 btnexport.disabled=isreplaying;
+btnmirror.disabled=isreplaying;
 toolrows.forEach((b)=>{
 b.disabled=isreplaying;
 });
@@ -111,6 +127,12 @@ swatchesel.querySelectorAll(".swatch").forEach((s)=>{
 s.classList.toggle("active",s.dataset.color===activecolor);
 });
 if(activetool==="eraser")settool("brush");
+}
+function togglemirror(){
+mirrormode=!mirrormode;
+btnmirror.setAttribute("aria-pressed",String(mirrormode));
+gridframe.classList.toggle("mirroron",mirrormode);
+setstatus(mirrormode?"Mirror X symmetry enabled.":"Mirror X symmetry disabled.");
 }
 function spawntrail(x,y){
 const now=performance.now();
@@ -155,6 +177,18 @@ strokemap.get(idx).next=color;
 }
 board[idx]=color;
 cells[idx].style.backgroundColor=color||"";
+}
+function paintwithmirror(idx,color){
+paintcell(idx,color);
+if(mirrormode){
+const row=Math.floor(idx/16);
+const col=idx%16;
+const mirroridx=row*16+(15-col);
+if(mirroridx!==idx){
+paintcell(mirroridx,color);
+}
+}
+renderpreview();
 }
 function recordaction(action){
 undostack.push(action);
@@ -206,6 +240,7 @@ queue.push(n);
 }
 }
 if(changes.length>0){
+renderpreview();
 recordaction({type:"fill",changes});
 setstatus("Filled "+changes.length+" pixels.");
 }
@@ -219,6 +254,7 @@ board[ch.idx]=ch.prev;
 cells[ch.idx].style.backgroundColor=ch.prev||"";
 }
 redostack.push(action);
+renderpreview();
 savestate();
 updatestats();
 setstatus("Undid "+action.changes.length+" pixel edit.");
@@ -232,6 +268,7 @@ board[ch.idx]=ch.next;
 cells[ch.idx].style.backgroundColor=ch.next||"";
 }
 undostack.push(action);
+renderpreview();
 savestate();
 updatestats();
 setstatus("Redid "+action.changes.length+" pixel edit.");
@@ -262,6 +299,7 @@ cells[i].style.backgroundColor="";
 }else{
 cells[item.idx].style.backgroundColor=item.color||"";
 }
+renderpreview();
 replayindex++;
 const pct=Math.round((replayindex/replaylog.length)*100);
 replaylabel.textContent="REPLAYING "+replayindex+" / "+replaylog.length+" ("+replayspeed+"x)";
@@ -279,6 +317,7 @@ replayfill.style.width="0%";
 for(let i=0;i<256;i++){
 cells[i].style.backgroundColor="";
 }
+renderpreview();
 updatestats();
 setstatus("Flipping folio at "+replayspeed+"x...");
 setTimeout(()=>{
@@ -306,6 +345,7 @@ redostack=[];
 replaylog.push({clear:true});
 savestate();
 }
+renderpreview();
 updatestats();
 setstatus("Shattered & cleared board.");
 }
@@ -352,6 +392,13 @@ if(!cell)return;
 e.preventDefault();
 gridframe.style.transform="none";
 const idx=Number(cell.dataset.index);
+if(e.altKey){
+if(board[idx]){
+setcolor(board[idx]);
+setstatus("Picked pigment "+board[idx]);
+}
+return;
+}
 const ink=activetool==="eraser"?"":activecolor;
 if(activetool==="bucket"){
 floodfill(idx,board[idx],ink);
@@ -359,7 +406,7 @@ return;
 }
 isdrawing=true;
 strokemap.clear();
-paintcell(idx,ink);
+paintwithmirror(idx,ink);
 });
 pixelgrid.addEventListener("pointermove",(e)=>{
 if(!isdrawing||isreplaying)return;
@@ -369,7 +416,7 @@ const cell=el.closest(".cell");
 if(!cell||!pixelgrid.contains(cell))return;
 const idx=Number(cell.dataset.index);
 const ink=activetool==="eraser"?"":activecolor;
-paintcell(idx,ink);
+paintwithmirror(idx,ink);
 });
 window.addEventListener("pointerup",finishstroke);
 window.addEventListener("pointercancel",finishstroke);
@@ -402,6 +449,7 @@ btnredo.addEventListener("click",redo);
 btnclear.addEventListener("click",clearboard);
 btnexport.addEventListener("click",exportpng);
 btnreplay.addEventListener("click",startreplay);
+btnmirror.addEventListener("click",togglemirror);
 btnstage.addEventListener("click",()=>{
 const on=bookspread.classList.toggle("tilted");
 btnstage.setAttribute("aria-pressed",String(on));
@@ -425,6 +473,7 @@ const k=e.key.toLowerCase();
 if(k==="b")settool("brush");
 else if(k==="g")settool("bucket");
 else if(k==="e")settool("eraser");
+else if(k==="m")togglemirror();
 });
 loadstate();
 renderboard();

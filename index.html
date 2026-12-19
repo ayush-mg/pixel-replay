@@ -7,12 +7,25 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="archgrid" aria-hidden="true"></div>
 <div class="traillayer" id="traillayer" aria-hidden="true"></div>
 <main class="desk">
 <header class="folioheader">
+<div class="titlegroup">
+<svg class="stampseal" viewBox="0 0 100 100" aria-hidden="true">
+<defs>
+<path id="sealcircle" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"></path>
+</defs>
+<text font-size="8.4" letter-spacing="2.2">
+<textPath href="#sealcircle">16X16 DOM GRID · PURE VANILLA · PIXEL REPLAY ·</textPath>
+</text>
+<circle cx="50" cy="50" r="16" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+<text x="50" y="53" text-anchor="middle" font-size="10" font-weight="700">02</text>
+</svg>
 <div class="titleblock">
-<span class="folio">FOLIO NO. 02 · 16X16 DOM GRID</span>
+<span class="folio">FOLIO NO. 02 · ALT+CLICK EYEDROPPER</span>
 <h1>Pixel <em>Replay</em></h1>
+</div>
 </div>
 <div class="playbackbar" role="group" aria-label="Time-Lapse Replay Controls">
 <button type="button" class="pillbtn accent" id="btnreplay">Replay</button>
@@ -21,6 +34,7 @@
 <button type="button" class="speedbtn" data-speed="2" aria-checked="false">2x</button>
 <button type="button" class="speedbtn" data-speed="4" aria-checked="false">4x</button>
 </div>
+<button type="button" class="pillbtn" id="btnmirror" aria-pressed="false" title="Mirror Symmetry (M)">Mirror X</button>
 <button type="button" class="pillbtn" id="btnstage" aria-pressed="false">Book Tilt</button>
 </div>
 </header>
@@ -30,6 +44,9 @@
 <div class="chapterhead">
 <span class="num">I.</span>
 <h2>Instruments</h2>
+<div class="minipreview" title="True 1:1 Sprite Preview">
+<canvas id="previewcanvas" width="16" height="16" aria-label="Live 16x16 sprite preview"></canvas>
+</div>
 </div>
 <div class="toollist">
 <button type="button" class="toolrow active" id="toolbrush" data-tool="brush">
@@ -77,11 +94,14 @@
 <span class="stat" id="logstat">Log: 0</span>
 </div>
 </section>
-<p class="statusline" id="statusline" role="status" aria-live="polite">Ready to sketch.</p>
+<p class="statusline" id="statusline" role="status" aria-live="polite">Ready to sketch. Alt+Click picks color.</p>
 </aside>
-<div class="spine" aria-hidden="true"></div>
+<div class="spine" aria-hidden="true">
+<div class="ribbon"></div>
+</div>
 <section class="page rightpage" aria-label="Pixel Canvas Stage">
 <div class="gridframe" id="gridframe">
+<div class="mirrorline" id="mirrorline" aria-hidden="true"></div>
 <div class="pixelgrid" id="pixelgrid" role="grid" aria-label="16 by 16 pixel art grid"></div>
 </div>
 <div class="replaybar" id="replaybar" hidden>
