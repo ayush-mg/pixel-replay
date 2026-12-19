@@ -203,7 +203,6 @@ border-radius:10px;
 box-shadow:0 30px 70px rgba(24,14,10,0.48),0 8px 0 #e6decb,0 16px 0 #d4cab4;
 position:relative;
 transition:transform 0.55s cubic-bezier(0.22,1,0.36,1);
-transform-style:preserve-3d;
 }
 .bookspread.tilted{
 transform:perspective(1350px) rotateX(9deg) rotateY(-4deg) scale(0.98);

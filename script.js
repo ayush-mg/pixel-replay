@@ -210,7 +210,8 @@ if(ch.prev!==ch.next)changes.push(ch);
 strokemap.clear();
 if(changes.length>0){
 recordaction({type:"stroke",changes});
-setstatus("Sketched "+changes.length+" pixel"+(changes.length>1?"s":"")+".");
+const verb=activetool==="eraser"?"Erased ":"Sketched ";
+setstatus(verb+changes.length+" pixel"+(changes.length>1?"s":"")+".");
 }
 }
 function floodfill(startidx,targetcolor,replacementcolor){
@@ -369,19 +370,6 @@ link.href=canvas.toDataURL("image/png");
 link.click();
 setstatus("Exported pixelreplay.png (512x512).");
 }
-rightpage.addEventListener("mousemove",(e)=>{
-if(isdrawing){
-gridframe.style.transform="none";
-return;
-}
-const rect=rightpage.getBoundingClientRect();
-const px=(e.clientX-rect.left)/rect.width-0.5;
-const py=(e.clientY-rect.top)/rect.height-0.5;
-gridframe.style.transform="perspective(1000px) rotateX("+(-py*2.5).toFixed(2)+"deg) rotateY("+(px*2.5).toFixed(2)+"deg)";
-});
-rightpage.addEventListener("mouseleave",()=>{
-gridframe.style.transform="none";
-});
 window.addEventListener("pointermove",(e)=>{
 spawntrail(e.clientX,e.clientY);
 });
@@ -390,7 +378,6 @@ if(isreplaying)return;
 const cell=e.target.closest(".cell");
 if(!cell)return;
 e.preventDefault();
-gridframe.style.transform="none";
 const idx=Number(cell.dataset.index);
 if(e.altKey){
 if(board[idx]){
